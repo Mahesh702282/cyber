@@ -1,17 +1,27 @@
 <?php
-$conn = mysqli_connect("localhost","root","","cyber",3308);
+include "config.php";
 
-$complaint_id = $_POST['complaint_id'];
+$id = $_POST['complaint_id'];
 
-$result = mysqli_query($conn, 
-    "SELECT * FROM complaints WHERE complaint_id='$complaint_id'"
+$stmt = mysqli_prepare($conn,
+    "SELECT complaint_id, name, crime, description, status, admin_note, created_at 
+     FROM complaints 
+     WHERE complaint_id = ?"
 );
 
-if(mysqli_num_rows($result) > 0){
-    $row = mysqli_fetch_assoc($result);
+mysqli_stmt_bind_param($stmt, "s", $id);
 
-    echo json_encode($row);   // ✅ send data
+mysqli_stmt_execute($stmt);
+
+$result = mysqli_stmt_get_result($stmt);
+
+if(mysqli_num_rows($result) > 0){
+
+    echo json_encode(mysqli_fetch_assoc($result));
+
 } else {
-    echo "not_found";         // ✅ exact word
+
+    echo "not_found";
+
 }
 ?>

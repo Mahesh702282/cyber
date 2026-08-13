@@ -12,7 +12,6 @@ $crime = $_POST['crime'];
 $description = $_POST['description'];
 $user_id = $_SESSION['user_id'];
 
-/* 🔹 Step 1: Get latest complaint number */
 $year = date("Y");
 
 $result = mysqli_query($conn, 
@@ -24,32 +23,33 @@ $result = mysqli_query($conn,
 if(mysqli_num_rows($result) > 0){
     $row = mysqli_fetch_assoc($result);
     $last_id = $row['complaint_id'];
-
-    // Extract last 4 digits
     $number = intval(substr($last_id, -4)) + 1;
 } else {
     $number = 1;
 }
 
-/* 🔹 Step 2: Format new complaint ID */
 $new_complaint_id = "NCRP" . $year . str_pad($number, 4, "0", STR_PAD_LEFT);
 
-/* 🔹 Step 3: Insert complaint */
+/* ✅ Add STATUS here */
+$status = "Pending";
+
 $stmt = mysqli_prepare($conn,
-    "INSERT INTO complaints(complaint_id,user_id,name,crime,description) 
-     VALUES(?,?,?,?,?)"
+    "INSERT INTO complaints
+    (complaint_id,user_id,name,crime,description,status,created_at) 
+     
+     VALUES(?,?,?,?,?,?,NOW())"
 );
 
-mysqli_stmt_bind_param($stmt,"sisss",
+mysqli_stmt_bind_param($stmt,"sissss",
     $new_complaint_id,
     $user_id,
     $name,
     $crime,
-    $description
+    $description,
+    $status
 );
 
 mysqli_stmt_execute($stmt);
 
-/* 🔹 Step 4: Return custom complaint ID */
 echo $new_complaint_id;
 ?>
